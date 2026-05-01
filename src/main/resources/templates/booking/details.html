@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Details - HomeXpert</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="fas fa-home"></i> HomeXpert
+            </a>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h2 class="mb-4">Booking Details</h2>
+        
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Booking #<span th:text="${booking.bookingNumber}"></span></h5>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Service:</strong> <span th:text="${booking.service.name}"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Status:</strong> 
+                        <span class="badge" 
+                              th:classappend="${booking.status.name() == 'COMPLETED'} ? 'bg-success' : 
+                                             (${booking.status.name() == 'IN_PROGRESS'} ? 'bg-warning' : 
+                                             (${booking.status.name() == 'ACCEPTED'} ? 'bg-info' : 'bg-secondary'))"
+                              th:text="${booking.status}"></span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Problem Description:</strong>
+                    <p th:text="${booking.problemDescription}"></p>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Address:</strong>
+                    <p th:text="${booking.address + ', ' + booking.city + ', ' + booking.state + ' - ' + booking.pincode}"></p>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Estimated Cost:</strong> ₹<span th:text="${booking.estimatedCost}"></span>
+                    </div>
+                    <div class="col-md-6" th:if="${booking.finalCost != null}">
+                        <strong>Final Cost:</strong> ₹<span th:text="${booking.finalCost}"></span>
+                    </div>
+                </div>
+                
+                <div th:if="${booking.expert != null}" class="mb-3">
+                    <strong>Assigned Expert:</strong>
+                    <p th:text="${booking.expert.user.fullName}"></p>
+                    <p class="text-muted">
+                        Rating: <span th:text="${booking.expert.averageRating}"></span> 
+                        (<span th:text="${booking.expert.totalRatings}"></span> reviews)
+                    </p>
+                </div>
+                
+                <div th:if="${booking.imageUrl != null}" class="mb-3">
+                    <strong>Image:</strong><br>
+                    <img th:src="${booking.imageUrl}" class="img-thumbnail" style="max-width: 300px;">
+                </div>
+                
+                <div class="mt-4">
+                    <a th:href="@{/payment/create/{id}(id=${booking.id})}" 
+                       class="btn btn-primary" 
+                       th:if="${booking.status.name() == 'ACCEPTED' or booking.status.name() == 'IN_PROGRESS'}">
+                        Make Payment
+                    </a>
+                    <a th:href="@{/booking/my-bookings}" class="btn btn-secondary">Back to Bookings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
